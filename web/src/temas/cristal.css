@@ -36,6 +36,7 @@
   --acento-codex: #8cbcff;
   --acento-gemini: #b5a2f6;
   --acento-deepseek: #86b9f5;
+  --acento-qwen: #b5a2f6;
   --acento-opencode: var(--gris-200);
   --acento-grok: var(--gris-300);
   --acento-antigravity: #c5adf2;
@@ -131,6 +132,7 @@
   [data-proveedor="codex"] { --acento-modelo: var(--acento-codex); }
   [data-proveedor="gemini"] { --acento-modelo: var(--acento-gemini); }
   [data-proveedor="deepseek"] { --acento-modelo: var(--acento-deepseek); }
+  [data-proveedor="qwen"] { --acento-modelo: var(--acento-qwen); }
   [data-proveedor="opencode"] { --acento-modelo: var(--acento-opencode); }
   [data-proveedor="grok"] { --acento-modelo: var(--acento-grok); }
   [data-proveedor="antigravity"] { --acento-modelo: var(--acento-antigravity); }

@@ -2,6 +2,7 @@ import { chmodSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Proveedor } from '../shared/providers.ts'
+import { QWEN_CATALOGO } from '../shared/qwen.ts'
 import type { LlaveAgente } from '../shared/types.ts'
 import { guardar } from './disco.ts'
 
@@ -24,7 +25,8 @@ import { guardar } from './disco.ts'
  *   revendedor) en vez de a api.anthropic.com, como el «custom base URL» de Cline. Claude Code la lee de
  *   `ANTHROPIC_BASE_URL`, que solo se pone mientras se paga con esa llave.
  * - Los agentes nuevos no ven estas llaves (`entornoSinLlaves`); a Pi se le pueden prestar en Opciones (`entornoAgente`).
- * - DeepSeek, OpenRouter y FreeLLMAPI solo trabajan con su llave, en el Claude Code de Sloth (`entornoClaudeCon`).
+ * - DeepSeek, OpenRouter y FreeLLMAPI solo trabajan con su llave, en el Claude Code de Sloth (`entornoClaudeCon`). Qwen
+ *   también usa su llave, pero su agente es nativo (`server/qwen-agente.ts`) y no pasa por Claude Code.
  *   FreeLLMAPI corre en la computadora de cada quien: lleva además su dirección, que se busca sola si no se escribe.
  *   Ollama, igual, sin llave: se guarda la que su guía manda poner (`LLAVE_OLLAMA`), que es lo que dice que está conectado.
  */
@@ -251,6 +253,7 @@ export function normalizarDireccion(d?: string, local = false) {
 /** Pide la lista de modelos, que no gasta nada: así se sabe si la llave vale. */
 async function probar(p: Proveedor, llave: string, direccion?: string) {
   if (direccion) return probarDireccion(llave, direccion)
+  if (p === 'qwen') return probarQwen(llave)
   // La lista de modelos de OpenRouter es pública: su llave se prueba preguntando por ella misma.
   const conBearer = p === 'deepseek' ? 'https://api.deepseek.com/models' : p === 'openrouter' ? 'https://openrouter.ai/api/v1/key' : 'https://api.openai.com/v1/models'
   const res =
@@ -264,6 +267,24 @@ async function probar(p: Proveedor, llave: string, direccion?: string) {
   // Google contesta 400 a una llave que no vale.
   if (res.status === 401 || res.status === 403 || (p === 'gemini' && res.status === 400)) throw new Error(`${marca} no aceptó esa llave. Revísala y vuelve a pegarla.`)
   throw new Error(`${marca} respondió ${res.status}. Vuelve a intentarlo en un momento.`)
+}
+
+/**
+ * La llave de Qwen Token Plan se prueba contra su lista de modelos (compatible con OpenAI). Solo sirve la del Token Plan
+ * (`sk-sp-…`): la de pago por uso se rechaza en esa dirección, y se dice para que no se confunda.
+ */
+async function probarQwen(llave: string) {
+  let res: Response
+  try {
+    res = await fetch(QWEN_CATALOGO, { headers: { authorization: `Bearer ${llave}` }, signal: AbortSignal.timeout(15_000) })
+  } catch {
+    throw new Error('No se pudo conectar con QwenCloud. Revisa tu internet y vuelve a intentarlo.')
+  }
+  // Como con otra dirección: si esa API no da la lista de modelos, basta con que conteste y no rechace la llave.
+  if (res.ok || res.status === 404 || res.status === 405) return
+  if (res.status === 401 || res.status === 403)
+    throw new Error('QwenCloud no aceptó esa llave. Pega la de tu Token Plan (empieza con «sk-sp-»), no la de pago por uso.')
+  throw new Error(`QwenCloud respondió ${res.status}. Vuelve a intentarlo en un momento.`)
 }
 
 /**

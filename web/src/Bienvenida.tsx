@@ -18,6 +18,7 @@ const OPCIONES = [
       ['claude', 'Claude'],
       ['codex', 'ChatGPT'],
       ['deepseek', 'DeepSeek'],
+      ['qwen', 'Qwen Token Plan'],
       ['openrouter', 'OpenRouter'],
       ['gemini', 'Gemini'],
       ['cursor', 'Cursor'],

@@ -51,6 +51,9 @@ const APIS: Partial<Record<Proveedor, OtraApi>> = {
 export function conConsejo(error: string, model = ''): string {
   // FreeLLMAPI y Ollama viven en la computadora de cada quien: si nadie contesta en su dirección, está cerrado.
   if (/ECONNREFUSED/.test(error)) return `${error}. ${proveedorDe(model) === 'ollama' ? 'Ollama' : 'FreeLLMAPI'} está cerrado: ábrelo y manda el mensaje otra vez.`
+  // QwenCloud rechaza la llave de pago por uso en la dirección del Token Plan, y al revés.
+  if (proveedorDe(model) === 'qwen' && (/\b401\b/.test(error) || /invalid_api_key|invalid api key/i.test(error)))
+    return `${error}. QwenCloud no aceptó tu llave: en Opciones, revisa que sea la de tu Token Plan (empieza con «sk-sp-») y vuelve a pegarla.`
   if (/\b429\b/.test(error)) return `${error}. Ese modelo está saturado o llegaste a su límite: elige otro modelo o espera un rato.`
   if (/\b402\b/.test(error)) return `${error}. No alcanza el saldo para ese modelo: recarga o elige uno gratis.`
   const freellmapi = proveedorDe(model) === 'freellmapi'

@@ -195,7 +195,7 @@ export function rutasAgentes(ctx: CtxAgentes) {
     }
 
     // Pagar con la cuenta o con una llave de API (`server/acceso.ts`). Devuelve la cuenta como queda.
-    const acceso = /^\/api\/(claude|codex|deepseek|openrouter|freellmapi|ollama|gemini)\/acceso$/.exec(path)
+    const acceso = /^\/api\/(claude|codex|deepseek|qwen|openrouter|freellmapi|ollama|gemini)\/acceso$/.exec(path)
     if (acceso && method === 'POST') {
       const { api, llave, direccion } = await body<{ api: boolean; llave?: string | null; direccion?: string }>(req)
       const p = acceso[1] as Proveedor

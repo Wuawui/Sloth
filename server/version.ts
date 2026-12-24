@@ -22,6 +22,7 @@ export function correr(comando: string, cwd: string, env?: Record<string, string
 }
 
 export function version(agente: Agente): VersionClaude {
+  if (agente === 'qwen') return { instalada: 'Nativo' }
   if (!rutaAgente(agente)) return { instalada: null }
   // DeepSeek corre en Claude Code: su versión es la de Claude Code.
   return { instalada: versionVisible(programaDe(agente)) ?? versionFija(agente) ?? null }

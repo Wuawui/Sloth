@@ -127,6 +127,7 @@ export function gruposModelos(models: Model[]): GrupoModelos[] {
     // Los de pago de OpenCode, debajo de los gratis: se cobran del saldo de la cuenta.
     { id: 'opencode', label: 'OpenCode · de pago (de tu saldo, por millón de tokens)', pago: true },
     { id: 'deepseek', label: 'DeepSeek · beta' },
+    { id: 'qwen', label: 'Qwen Token Plan · nativo' },
     { id: 'freellmapi', label: 'FreeLLMAPI · beta · gratis' },
     { id: 'ollama', label: 'Ollama · beta' },
     { id: 'openrouter', label: 'OpenRouter · beta · gratis' },

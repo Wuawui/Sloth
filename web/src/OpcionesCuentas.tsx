@@ -13,7 +13,7 @@ import { ALLA, enLaWeb } from './web'
 const AGENTES = '/opciones/agentes'
 
 /** Los agentes que llegaron después de Claude, Codex y OpenCode (`server/proveedores.ts`), en el orden de Opciones. */
-export const OTROS_AGENTES = ['deepseek', 'openrouter', 'freellmapi', 'ollama', 'grok', 'antigravity', 'gemini', 'cursor', 'muse', 'pi', 'omp'] as const satisfies readonly Proveedor[]
+export const OTROS_AGENTES = ['deepseek', 'qwen', 'openrouter', 'freellmapi', 'ollama', 'grok', 'antigravity', 'gemini', 'cursor', 'muse', 'pi', 'omp'] as const satisfies readonly Proveedor[]
 export type OtroAgente = (typeof OTROS_AGENTES)[number]
 
 const CUENTA_CONECTADA = 'sloth-cuenta-conectada'

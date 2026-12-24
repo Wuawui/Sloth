@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { LLAVE_OLLAMA, proveedorDe } from '../../shared/providers'
+import { MODELOS_QWEN_GENERACION, MODELOS_QWEN_TEXTO, QWEN_LLAVES } from '../../shared/qwen'
 import { EXTRAS } from './extras'
 import { api } from './api'
 import { Arranque } from './Arranque'
@@ -145,7 +146,7 @@ export function CuentaOpenCode({ aviso = false, onFalta }: { aviso?: boolean; on
  * `direccion`: con la llave se puede escribir dónde está (FreeLLMAPI en otra computadora); sin ella, se busca en esta.
  * `sinLlave` (Ollama): no tiene llave que pegar; solo se busca, o se escribe dónde está.
  */
-const OTROS: Record<OtroAgente, { titulo: string; logo: string; como: 'ventana' | 'navegador' | 'llave'; texto: ReactNode; ayuda?: ReactNode; uso?: string; abreSolo?: string; beta?: boolean; direccion?: string; sinLlave?: boolean }> = {
+const OTROS: Record<OtroAgente, { titulo: string; logo: string; como: 'ventana' | 'navegador' | 'llave'; texto: ReactNode; ayuda?: ReactNode; nota?: ReactNode; uso?: string; abreSolo?: string; beta?: boolean; direccion?: string; sinLlave?: boolean; llaveTexto?: string }> = {
   deepseek: {
     titulo: 'DeepSeek · con tu llave de API',
     logo: 'deepseek',
@@ -159,6 +160,28 @@ const OTROS: Record<OtroAgente, { titulo: string; logo: string; como: 'ventana' 
           platform.deepseek.com
         </a>{' '}
         y ponle saldo. Se guarda solo en Sloth, en esta computadora.
+      </>
+    )
+  },
+  qwen: {
+    titulo: 'Qwen Token Plan · nativo, con tu llave de API',
+    logo: 'qwen',
+    como: 'llave',
+    llaveTexto: 'Pega tu llave de Qwen Token Plan (empieza con sk-sp-)',
+    texto: 'Corre dentro de Sloth, sin Claude Code ni otro programa: habla directo con QwenCloud usando tu Token Plan. Usa las skills, los subagentes, la consola y el navegador de Sloth. Se descuenta de los créditos de tu plan.',
+    ayuda: (
+      <>
+        Pega la llave de tu Token Plan, no la de pago por uso: empieza con «sk-sp-» y sale en{' '}
+        <a href={QWEN_LLAVES} target="_blank" rel="noreferrer">
+          home.qwencloud.com
+        </a>{' '}
+        → API Keys, en la sección Token Plan. Se guarda solo en Sloth, en esta computadora.
+      </>
+    ),
+    nota: (
+      <>
+        Modelos de tu plan para los hilos: {MODELOS_QWEN_TEXTO.join(', ')} (y los demás de texto que traiga tu llave). Esfuerzos: low, high y max. También trae{' '}
+        {MODELOS_QWEN_GENERACION.join(', ')}: esos son de imagen, video y audio, van por la API de generación de QwenCloud y no llevan un hilo de agente.
       </>
     )
   },
@@ -406,6 +429,7 @@ export function CuentaAgente({ p, aviso = false, onFalta }: { p: OtroAgente; avi
       )}
       {p === 'antigravity' && cuenta?.conectada && !aviso && !espera && <div className="fila-extra"><button type="button" className="boton" onClick={conectar} disabled={c.ocupado}>Agregar cuenta</button></div>}
       {p === 'muse' && cuenta?.conectada && !aviso && <Limites proveedor="muse" />}
+      {o.nota && !aviso && <p className="fila-extra muted small">{o.nota}</p>}
       {o.beta && <p className="fila-extra muted small">Está en beta: puedes probarlo, pero puede tener errores. Si te topas con uno, repórtalo en la Comunidad, en Ayuda.</p>}
       {pegando && (
         <form className="fila-extra" onSubmit={(e) => (e.preventDefault(), o.sinLlave ? void guardarLlave(LLAVE_OLLAMA) : llave.trim() && void guardarLlave(llave.trim()))}>
@@ -413,7 +437,7 @@ export function CuentaAgente({ p, aviso = false, onFalta }: { p: OtroAgente; avi
             {o.sinLlave ? (
               <input type="text" autoFocus placeholder={o.direccion} value={direccion} onChange={(e) => setDireccion(e.target.value)} autoComplete="off" spellCheck={false} />
             ) : (
-              <input type="password" autoFocus placeholder="Pega tu llave de API" value={llave} onChange={(e) => setLlave(e.target.value)} autoComplete="off" />
+              <input type="password" autoFocus placeholder={o.llaveTexto ?? 'Pega tu llave de API'} value={llave} onChange={(e) => setLlave(e.target.value)} autoComplete="off" />
             )}
             <button className="primary" disabled={c.ocupado || (!o.sinLlave && !llave.trim())}>
               {o.sinLlave ? (c.ocupado ? 'Buscando…' : 'Conectar') : c.ocupado ? 'Probando…' : 'Guardar'}

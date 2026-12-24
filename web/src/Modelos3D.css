@@ -535,6 +535,7 @@ body .m3d-editor-panel .m3d-borrador { flex: none; width: 100%; box-sizing: bord
 .m3d-borrador[data-proveedor="codex"] { --acento-modelo: var(--acento-codex); }
 .m3d-borrador[data-proveedor="opencode"] { --acento-modelo: var(--acento-opencode); }
 .m3d-borrador[data-proveedor="deepseek"] { --acento-modelo: var(--acento-deepseek); }
+.m3d-borrador[data-proveedor="qwen"] { --acento-modelo: var(--acento-qwen); }
 .m3d-borrador[data-proveedor="grok"] { --acento-modelo: var(--acento-grok); }
 .m3d-borrador[data-proveedor="antigravity"] { --acento-modelo: var(--acento-antigravity); }
 .m3d-borrador[data-proveedor="gemini"] { --acento-modelo: var(--acento-gemini); }

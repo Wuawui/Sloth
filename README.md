@@ -130,6 +130,7 @@ Necesitas una IA conectada; con una basta. Sloth no cobra por video: lo que gast
 | **Gemini** | Llave de API de Google AI Studio |
 | **Cursor**, **Muse Code** | Tu cuenta |
 | **DeepSeek**, **OpenRouter**, **FreeLLMAPI**, **Grok**, **Pi**, **omp** | En beta: su llave o su cuenta |
+| **Qwen Token Plan** | Nativo de Sloth: su llave `sk-sp-` de QwenCloud |
 | **Ollama** | En beta: los modelos que tengas en Ollama, en tu computadora o en su nube, con 64k de contexto o más |
 
 **Eliges el modelo:** en «Avanzado» eliges modelo y esfuerzo en cada hilo, entre los que tu IA da a tu cuenta (con

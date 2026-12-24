@@ -8,7 +8,7 @@ import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
 import { brotliDecompressSync } from 'node:zlib'
-import { PROVEEDORES, programaDe, type Programa, type Proveedor } from '../shared/providers.ts'
+import { esNativo, PROVEEDORES, programaDe, type Programa, type Proveedor } from '../shared/providers.ts'
 import type { AgentesAlDia, EstadoAgente } from '../shared/types.ts'
 import type { AgentOptions, AgentRun } from './agent.ts'
 import { correr } from './version.ts'
@@ -428,6 +428,8 @@ const alBajarse: (() => void)[] = []
 export const alBajarAgente = (fn: () => void) => void alBajarse.push(fn)
 
 export function estadoAgente(p: Proveedor): EstadoAgente {
+  // Los agentes nativos corren dentro de Sloth: no hay programa que bajar ni actualizar.
+  if (esNativo(p)) return { nombre: 'Qwen', instalado: true, instalando: false, pesa: '0 MB' }
   const g = programaDe(p)
   const instalado = !!rutaAgente(g)
   // La pieza puede haberse recuperado en otro proceso o mediante «Actualizar los agentes».
@@ -449,6 +451,7 @@ export const bajandoAgente = () => {
  * computadora sin AVX2, el programa normal no arranca: se baja la variante `-baseline`.
  */
 export function asegurarAgente(proveedor: Proveedor): Promise<string> {
+  if (esNativo(proveedor)) return Promise.resolve(process.execPath)
   const p = programaDe(proveedor)
   const ya = rutaAgente(p)
   if (ya) {
@@ -675,6 +678,8 @@ for (const p of Object.keys(AL_DIA) as Programa[]) if (existsSync(versiones(p)))
  * tanto espera. Si no se pudo bajar, el turno acaba con el error y el siguiente mensaje lo vuelve a intentar.
  */
 export function conAgente(p: Proveedor, opts: AgentOptions, arrancar: (opts: AgentOptions) => AgentRun): AgentRun {
+  // Los nativos no tienen programa que bajar: su adaptador ya vive en el servidor.
+  if (esNativo(p)) return arrancar(opts)
   if (rutaAgente(p)) return arrancar(opts)
   let run: AgentRun | undefined
   let cerrado = false

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { programaDe, proveedorDe } from './providers.ts'
+import { esNativo, programaDe, proveedorDe } from './providers.ts'
 
 test('proveedorDe: el prefijo dice el agente; sin prefijo, o con uno que no es de un agente, es Claude', () => {
   assert.equal(proveedorDe('claude-opus-5-5'), 'claude')
   assert.equal(proveedorDe('codex:gpt-6.1-terra'), 'codex')
   assert.equal(proveedorDe('deepseek:deepseek-flash'), 'deepseek')
+  assert.equal(proveedorDe('qwen:qwen4-max'), 'qwen')
+  assert.equal(proveedorDe('qwen:deepseek-v4.1-flash-1214'), 'qwen')
   // Los modelos de Pi llevan su proveedor y pueden llevar `/` y `:` dentro.
   assert.equal(proveedorDe('pi:openrouter/deepseek/deepseek-v4-flash:free'), 'pi')
   // Los de omp, con el proveedor y el modelo (`proveedor/modelo`, que puede llevar más `/`).
@@ -18,10 +20,14 @@ test('proveedorDe: el prefijo dice el agente; sin prefijo, o con uno que no es d
   assert.equal(proveedorDe('otro:modelo'), 'claude')
 })
 
-test('DeepSeek, OpenRouter, FreeLLMAPI y Ollama corren en Claude Code', () => {
+test('DeepSeek, OpenRouter, FreeLLMAPI y Ollama corren en Claude Code; Qwen es nativo de Sloth', () => {
   assert.equal(programaDe('deepseek'), 'claude')
   assert.equal(programaDe('openrouter'), 'claude')
   assert.equal(programaDe('freellmapi'), 'claude')
   assert.equal(programaDe('ollama'), 'claude')
   assert.equal(programaDe('grok'), 'grok')
+  assert.equal(esNativo('qwen'), true)
+  assert.equal(esNativo('deepseek'), false)
+  // programaDe sigue diciendo 'claude' para Qwen solo para que nada intente bajarle un programa.
+  assert.equal(programaDe('qwen'), 'claude')
 })

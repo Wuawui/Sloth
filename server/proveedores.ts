@@ -12,6 +12,8 @@ import { cuentaMuse, modelosMuse, startMuse } from './muse.ts'
 import { cuentaOllama, modelosOllama } from './ollama.ts'
 import { cuentaOmp, modelosOmp, startOmp } from './omp.ts'
 import { cuentaOpenRouter, modelosOpenRouter } from './openrouter.ts'
+import { cuentaQwen, modelosQwen } from './qwen.ts'
+import { startQwen } from './qwen-agente.ts'
 import { extras } from './extras.ts'
 import { cuentaPi, llavesPi, modelosPi, salirPi, startPi } from './pi.ts'
 
@@ -23,7 +25,7 @@ import { cuentaPi, llavesPi, modelosPi, salirPi, startPi } from './pi.ts'
  *
  * `como` dice cómo se conecta, para que Opciones lo explique: en una ventana del agente (`ventana`), en el navegador con
  * un enlace (`navegador`), comprando el plan (`plan`, el de `privado/`: `server/extras.ts`) o pegando una llave de API (`llave`: DeepSeek,
- * OpenRouter, FreeLLMAPI y Gemini; se guarda con `/api/<agente>/acceso`). Ollama va como los de llave, aunque no la tiene:
+ * Qwen, OpenRouter, FreeLLMAPI y Gemini; se guarda con `/api/<agente>/acceso`). Ollama va como los de llave, aunque no la tiene:
  * lo que se guarda es dónde está.
  */
 export interface Otro {
@@ -45,6 +47,7 @@ export interface Otro {
 
 export const OTROS: Partial<Record<Proveedor, Otro>> = {
   deepseek: { como: 'llave', start: startClaude, cuenta: cuentaDeepSeek, modelos: deepseekModels },
+  qwen: { como: 'llave', start: startQwen, cuenta: cuentaQwen, modelos: modelosQwen },
   openrouter: { como: 'llave', start: startClaude, cuenta: cuentaOpenRouter, modelos: modelosOpenRouter },
   freellmapi: { como: 'llave', start: startClaude, cuenta: cuentaFreeLLMAPI, modelos: modelosFreeLLMAPI },
   ollama: { como: 'llave', start: startClaude, cuenta: cuentaOllama, modelos: modelosOllama },
